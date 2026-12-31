@@ -1591,5 +1591,15 @@ html:not(.tet) #tetNut{opacity:.6}
 })();
 </script>
 
-<style>#nhanSao{display:none}</style><script>addEventListener('load',function(){var u=parent.MC_goi().u,s=document.createElement('style');s.textContent=u.vai==='nv'?'[data-go="bsc"][data-sub="tt"],[data-go="bsc"][data-sub="k1"],[data-go="bsc"][data-sub="k2"],[data-go="tq"]{display:none!important}':u.vai==='tt'?'[data-go="bsc"][data-sub="tt"],[data-go="bsc"][data-sub="'+(u.to==='KTTN1'?'k2':'k1')+'"]{display:none!important}':'';document.head.appendChild(s);document.getElementById('ma').value=u.ma;document.getElementById('btnVao').click();var n=0,t=setInterval(function(){var c=document.getElementById('tetChao');if(c)c.remove();if(document.querySelector('#page')&&window.go){clearInterval(t);if(u.vai==='nv')go('bsc','nv')}if(++n>40)clearInterval(t)},150)})</script></body>
+<style>#nhanSao{display:none}</style><script>addEventListener('load',function(){var u=parent.MC_goi().u,s=document.createElement('style');s.textContent=u.vai==='nv'?'[data-go="bsc"][data-sub="tt"],[data-go="bsc"][data-sub="k1"],[data-go="bsc"][data-sub="k2"],[data-go="tq"]{display:none!important}':u.vai==='tt'?'[data-go="bsc"][data-sub="tt"],[data-go="bsc"][data-sub="'+(u.to==='KTTN1'?'k2':'k1')+'"]{display:none!important}':'';document.head.appendChild(s);document.getElementById('ma').value=u.ma;document.getElementById('btnVao').click();var n=0,t=setInterval(function(){var c=document.getElementById('tetChao');if(c)c.remove();if(document.querySelector('#page')&&window.go){clearInterval(t);if(u.vai==='nv')go('bsc','nv')}if(++n>40)clearInterval(t)},150)})</script><script>
+/* Mở thẳng đúng phần theo tham số muc, nv. Chỉ bấm menu và cuộn tới thẻ, không đổi số liệu. */
+function MO_MUC(m,nv){var M={ban:['dh','Phát triển mới'],roimang:['dh','Thuê bao rời mạng'],giahan:['dh','Gia hạn'],lapdat:['dh','Phiếu lắp đặt'],suachua:['dh','Phiếu xử lý'],hoclai:['dh','Phiếu hỏng lại'],hailong:['dh','không hài lòng'],suyhao:['dh','Suy hao'],thuhoi:['dh','Thu hồi'],cauhinh:['dh','Cấu hình tự động'],hddt:['dh','HĐ điện tử'],kho:['kho'],viec:['tam'],tongquan:['tq'],bsc:['bsc'],matdiem:['bsc'],myvnpt:['bsc'],doanhthu:['bsc']}[m],n=0;if(!M)return;
+  nv=/^[A-Z]{2,5}\d{4,8}$/.test(nv||'')?nv:'';var q=function(s){return document.querySelector(s)};
+  var t=setInterval(function(){if(++n>600)return clearInterval(t);if(!window.go||!q('.mi[data-go]')||!q('#page .page')||(M[0]==='kho'&&!q('[data-vattu]')))return;clearInterval(t);
+    if(M[0]==='kho')return q('[data-vattu]').click();window.go(M[0],M[0]==='bsc'&&nv?'nv':undefined);
+    setTimeout(function(){var s=q('select[data-f="nv"]');if(nv&&s&&s.value!==nv&&[].some.call(s.options,function(o){return o.value===nv})){s.value=nv;s.dispatchEvent(new Event('change',{bubbles:true}))}
+      if(M[1]){var k=0,xem=setInterval(function(){if(++k>8)return clearInterval(xem);var c=[].filter.call(document.querySelectorAll('.gcard'),function(x){var g=x.querySelector('.gt');return g&&g.textContent.indexOf(M[1])>=0})[0];if(!c||c.getAttribute('data-muc'))return;c.setAttribute('data-muc','1');c.scrollIntoView({block:'start'});window.scrollBy(0,-70);c.style.outline='3px solid #F7A81B';setTimeout(function(){c.style.outline=''},5000)},500)}},400)},500)}
+try{var _m=window.parent.MC_goi().muc;if(_m)MO_MUC(_m[0],_m[1])}catch(e){}
+</script>
+</body>
 </html>

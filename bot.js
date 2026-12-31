@@ -14,7 +14,7 @@ function timNguoi(q,ds){ // chỉ tìm trong người được quyền xem
 function botTraLoi(cau,S){ // S: {u,G,L,viec()}
   var q=boDau(cau).replace(/\s+/g,' ').trim(),ds=S.G.data.snap.danh_sach_nv,u=S.u,ai=null;
   if(u.vai!=='nv'){ai=timNguoi(q,ds);if(ai&&ai.nhieu)return {t:'Có '+ai.nhieu.length+' người trùng tên: '+ai.nhieu.map(function(x){return x.ten}).join(', ')+'. Ghi đủ họ tên giúp em nhé.'}}
-  var ma=ai?ai.ma:u.ma,ten=ai?ai.ten:'mình',them=tachThem(q),hoiTien=/\btien\b|\bluong\b|thu nhap|thu lao|khuyen khich|\bdong\b/.test(q.replace(/(tu|bien|hop|hoat|chu) dong|so luong|chat luong|luong viec/g,'')),hoiDiem=/diem|bsc|chi tieu|%/.test(q);
+  var ma=ai?ai.ma:u.ma,ten=ai?ai.ten:'mình',them=tachThem(q),hoiTien=/\btien\b|\bluong\b|thu nhap|thu lao|khuyen khich|\bdong\b/.test(q.replace(/(tu|bien|hop|hoat|chu) dong|so luong|chat luong|luong viec/g,''))||/th[ưƯ]ởng|hoa hồng|đơn giá|tạm tính/i.test(String(cau).normalize('NFC'))||/\b(tien|duoc|khen|muc|tong|xem) thuong\b|\bthuong (tam tinh|thang|cua|bao nhieu)|tam tinh|hoa hong/.test(q),hoiDiem=/diem|bsc|chi tieu|%/.test(q);
   if(/mat khau|dang nhap|tai khoan/.test(q))return {t:/quen/.test(q)?'Quên mật khẩu thì dùng đúng Zalo đã nhận tài khoản, nhắn riêng cho em: mật khẩu. Em gửi mật khẩu tạm dùng trong 24 giờ, đăng nhập xong phải đổi ngay.':'Đổi mật khẩu: bấm tên mình ở góc trên bên phải, chọn "Đổi mật khẩu". Mật khẩu cần từ 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',nut:[['Đổi mật khẩu','doimk']]};
   if(!them&&/khuyen mai|khuyen mi|chinh sach|nhan loc|qua tang|tang qua|tang tien|duoc tang|goi cuoc|goi moi|hat de|an tam|tron ven|eco|vip/.test(q)){var cc=csCon(),r1=/hat de/.test(q)?/hat de/:/vip/.test(q)?/vip max/:/eco|tron ven|an tam|canh tranh/.test(q)?/canh tranh/:null,l1=/khuyen m|nhan loc|qua|tang/.test(q)?'km':/goi/.test(q)?'goi':'',lc=cc.filter(function(x){return r1?r1.test(boDau(x.ten)):!l1||x.loai===l1});
     return {t:lc.length?lc.map(function(x){return '<b>'+esc(x.ten)+'</b> ('+hanCS(x)+')'+x.bang.map(function(y){return '<br>• '+esc(y[0])+': '+esc(y[1])}).join('')+(x.loai==='km'?'<br>'+esc(x.luu_y[0]):'')}).join('<br><br>'):'Hiện chưa có chương trình khuyến mại nào còn hạn.',nut:[['Xem đủ điều kiện','cs']]}}
@@ -41,8 +41,12 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
   if(!k&&/thieu|can them|muon dat|bao nhieu nua|nen lam gi|nang diem|tang diem|mat diem/.test(q))k='matdiem';
   if(!k&&/viec|hom nay|\bgap\b|qua han|sap het|\bton\b/.test(q))k='viec';
   if(k==='tongquan'&&hoiDiem||!k&&(hoiDiem||/\bhang\b|xep/.test(q)))k='bsc';
-  if(!k&&N&&(ai||het||/^(con|the|vay|chi tiet|them|noi ro)\b|thi sao/.test(q))){k=N.k;if(!ai){ma=N.ma;rieng=N.rieng}q=N.q}   // câu nối tiếp: giữ chủ đề, giữ người
-  if(!k&&(ai||/chi tiet|cua toi|cua minh/.test(q)))k='tongquan';
+  // câu nối tiếp chỉ giữ chủ đề cũ khi ngoài tên người ra không còn ý nào khác, tránh trả lời lạc đề
+  var du=(ai?q.split(boDau(ai.ten)).join(' '):q).replace(/\b(con|the|vay|thi|sao|nua|noi|ro|chi|tiet|them|xem|cho|toi|em|minh|cua|anh|ban|ay|do|nay|liet|ke|het|tat|ca|danh|sach|day|du|hon|di|nhe|a|thang|truoc|\d+)\b/g,'').replace(/[^a-z]/g,'');
+  if(ai)du=du.replace(new RegExp(boDau(ai.ten).split(' ').join('|'),'g'),'');
+  if(!k&&N&&!du&&(ai||het||q)){k=N.k;if(!ai){ma=N.ma;rieng=N.rieng}q=q+' '+N.q}   // câu nối tiếp: giữ chủ đề, giữ người
+  if(!k&&!du&&(ai||/chi tiet|cua toi|cua minh/.test(q)))k='tongquan';
+  if(!k&&ai)return {t:'Em chưa rõ anh chị muốn xem phần nào của <b>'+esc(ten)+'</b>. Chọn giúp em:',hoi:['Tổng quan ','Tiền của ','Điểm BSC của ','Gia hạn của ','Rời mạng của ','Việc cần làm của '].map(function(x){return x+ten})};
   if(k==='tien'){
     if(u.vai==='tt'&&ma!==u.ma||rieng&&!S.L.nv[ma])return {t:u.vai==='tt'?'Thù lao, khuyến khích của từng người chỉ người đó và Ban giám đốc xem được.':'Chưa có số liệu thù lao, khuyến khích của '+(ai?esc(ten):'tài khoản này')+'.'};
     if(u.vai==='tt'&&!S.L.nv[ma])return {t:'Bảng tạm tính hiện có cho nhân viên kỹ thuật, chưa có công thức cho tổ trưởng.'}}

@@ -14,3 +14,14 @@ function homNay(){return new Date(Date.now()+7*36e5).toISOString().slice(0,10)}
 function csCon(){return MC.cs().muc.filter(function(x){return !x.den||x.den>=homNay()})}
 function ngayVN(d){return d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4)}
 function hanCS(x){return x.tu>homNay()?'Bắt đầu '+ngayVN(x.tu)+(x.den?', đến '+ngayVN(x.den):''):'Đang áp dụng'+(x.den?' đến '+ngayVN(x.den):' từ '+ngayVN(x.tu))}
+/* Trang Insight chỉ gửi các chỉ số trang đó dùng. Chỉ số nào thiếu mà đếm được từ danh sách phiếu thì đếm lại, cùng cách với file Master. */
+function buChiSo(G){var cs=G.data.snap.chi_so,D=G.data.dh,L=G.lazy||{},ky=String(G.data.snap.meta.ky),co={};cs.dong.forEach(function(d){co[d.ma]=1});
+  var R=function(b){return !b||!b.dong?[]:b.dong.map(function(r){var o={};b.cot.forEach(function(x,i){o[x]=r[i]});return o})},tt={};G.data.snap.danh_sach_nv.forEach(function(n){if(/tổ trưởng/i.test(n.vai))tt[n.ma]=n.to});
+  var them=function(ma,ds,f){if(co[ma])return;var a=ds.filter(f);cs.dong.push({ma:ma,ten:'',dvt:'',gt:cs.don_vi.map(function(v){return a.filter(function(x){return v==='TTVT'||x.to===(tt[v]||v)||x.ma_nv===v}).length})})};
+  var rm=R(D.rm),gh=R(L.gh),xl=R(L.xl),hl=R(D.hl_lai);
+  [['FIBER','FIBER'],['MYTV','MYTV'],['MESH','MESH'],['CAM','CAM']].forEach(function(p){them('RM_'+p[0],rm,function(x){return x.bien_dong==='Rời mạng'&&x.nhom_dv===p[1]&&!x.loai_tru});them('KP_'+p[0],rm,function(x){return x.bien_dong!=='Rời mạng'&&x.nhom_dv===p[1]&&!x.loai_tru})});
+  if(gh.length){them('GH_T_PT',gh,function(x){return String(x.ky)===ky});them('GH_T_TC',gh,function(x){return String(x.ky)===ky&&x.tc===1});them('GH_T1_PT',gh,function(x){return String(x.ky)!==ky});them('GH_T1_TC',gh,function(x){return String(x.ky)!==ky&&x.tc===1})}
+  if(xl.length)them('XL_TONG',xl,function(x){return x.tinh_sla===1});them('HL_F_LAI',hl,function(x){return x.loai_hinh==='Fiber'});them('HL_M_LAI',hl,function(x){return x.loai_hinh==='MyTV'});return G}
+/* Phần tương ứng trên trang Insight: [tên hiện trên nút, đường đi trong menu] */
+var MUC_INS={ban:['Phát triển mới','Điều hành, thẻ "Phát triển mới theo kênh"'],roimang:['Rời mạng','Điều hành, thẻ "Thuê bao rời mạng"'],giahan:['Gia hạn','Điều hành, thẻ "Gia hạn"'],lapdat:['Lắp đặt','Điều hành, thẻ "Phiếu lắp đặt"'],suachua:['Sửa chữa','Điều hành, thẻ "Phiếu xử lý"'],hoclai:['Hỏng lại','Điều hành, thẻ "Phiếu hỏng lại"'],hailong:['Hài lòng','Điều hành, thẻ "Khách hàng không hài lòng"'],suyhao:['Suy hao','Điều hành, thẻ "Suy hao"'],thuhoi:['Thu hồi','Điều hành, thẻ "Thu hồi thiết bị"'],cauhinh:['Cấu hình tự động','Điều hành, thẻ "Cấu hình tự động"'],hddt:['Hợp đồng điện tử','Điều hành, thẻ "HĐ CTV phát triển – HĐ điện tử"'],
+  kho:['Tồn kho','Tồn kho vật tư'],viec:['Trọng tâm hôm nay','Trọng tâm hôm nay'],tongquan:['Tổng quan','Tổng quan'],bsc:['Chi tiết BSC','Chi tiết BSC'],matdiem:['Chi tiết BSC','Chi tiết BSC'],myvnpt:['Chi tiết BSC','Chi tiết BSC'],doanhthu:['Chi tiết BSC','Chi tiết BSC']};
