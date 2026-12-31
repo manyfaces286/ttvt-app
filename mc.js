@@ -28,7 +28,7 @@ var MC=(function(){
     khoiPhuc:async function(){this.loiMo='';var l=await idb(LUU);if(!l||!l.t)return null;B={t:l.t,u:l.u,k:l.k,d:l.d,v:l.v,luc:l.luc};
       try{var r=await goi('phien');if(r.phaiDoi)return null;return {token:'web',user:B.u,phaiDoi:false}}catch(e){if(e.mang){if(B.d&&Date.now()-B.luc<7*864e5){this.matMang=true;return {token:'web',user:B.u,phaiDoi:false}}}else{B={};await idb(LUU,null);if(/máy khác/.test(e.message))this.loiMo=e.message;else{var n=await idb(NHO);if(n)try{return await this.dangNhap(n.ma,'',true)}catch(x){this.loiMo=x.message}}}return null}},
     tai:async function(){if(this.matMang&&!B.g)B.g=await giai(B.d,'goi');else if(!this.matMang){var r=await goi('goi',{loai:'goi'});B.g=await giai(r.d,'goi');B.d=r.d;B.v=r.v;B.luc=Date.now();await luu()}
-      if(this.matMang){B.tb=B.tk=[];return}var T=B.g.ten,t=await Promise.all([B.u.chu?goi('thong-bao'):{ds:[]},B.u.vai==='ld'?goi('tai-khoan'):{ds:[]}]);
+      if(this.matMang){B.tb=B.tk=[];return}var T=B.g.ten,t=await Promise.all([B.u.chu?goi('thong-bao'):{ds:[]},B.u.chu?goi('tai-khoan'):{ds:[]}]);
       B.tb=t[0].ds.map(function(x){return {luc:x[0],ten:T[x[1]]||x[1],viec:x[2],canh:x[3],may:x[4]}});B.tk=this.xepTk(t[1].ds)},
     xepTk:function(ds){var T=B.g.ten,V=B.g.cv,o={};ds.forEach(function(x){o[x.ma]=x});return Object.keys(T).filter(function(m){return o[m]}).map(function(m){return Object.assign({ten:T[m],cv:V[m]},o[m])})},
     taiLuong:async function(moi){if(!B.l||moi)B.l=await giai((await goi('goi',{loai:'luong'})).d,'luong');return B.l},
