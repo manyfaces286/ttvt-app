@@ -15,7 +15,7 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
   var q=boDau(cau).replace(/\s+/g,' ').trim(),ds=S.G.data.snap.danh_sach_nv,u=S.u,ai=null;
   if(u.vai!=='nv'){ai=timNguoi(q,ds);if(ai&&ai.nhieu)return {t:'Có '+ai.nhieu.length+' người trùng tên: '+ai.nhieu.map(function(x){return x.ten}).join(', ')+'. Ghi đủ họ tên giúp em nhé.'}}
   var ma=ai?ai.ma:u.ma,ten=ai?ai.ten:'mình',them=tachThem(q),hoiTien=/tien|luong|thu nhap|thu lao|khuyen khich|dong/.test(q)&&!/hop dong/.test(q),hoiDiem=/diem|bsc|chi tieu|%/.test(q);
-  if(/mat khau|dang nhap|tai khoan/.test(q))return {t:/quen/.test(q)?'Quên mật khẩu thì nhắn riêng cho em trên Zalo: mật khẩu. Em gửi mật khẩu tạm dùng trong 24 giờ, đăng nhập xong phải đổi ngay.':'Đổi mật khẩu: bấm tên mình ở góc trên bên phải, chọn "Đổi mật khẩu". Mật khẩu cần từ 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',nut:[['Đổi mật khẩu','doimk']]};
+  if(/mat khau|dang nhap|tai khoan/.test(q))return {t:/quen/.test(q)?'Quên mật khẩu thì dùng đúng Zalo đã nhận tài khoản, nhắn riêng cho em: mật khẩu. Em gửi mật khẩu tạm dùng trong 24 giờ, đăng nhập xong phải đổi ngay.':'Đổi mật khẩu: bấm tên mình ở góc trên bên phải, chọn "Đổi mật khẩu". Mật khẩu cần từ 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',nut:[['Đổi mật khẩu','doimk']]};
   if(them){
     if(!S.G.data.snap.ca_nhan[ma])return {t:u.vai==='nv'?'Tài khoản này chưa có bảng điểm cá nhân để thử tính.':'Anh chị ghi rõ tên người cần tính giúp em, ví dụ "'+ds[0].ten+' thêm 3 Mesh thì tiền lên bao nhiêu".'};
     var out=[],nut=[];
