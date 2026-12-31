@@ -1,6 +1,6 @@
 /* THỬ TÍNH: mọi con số do máy tính theo đúng công thức của Master Insight và file tạm tính lương, không qua AI. */
 var CT_THEM={fiber:'C2.1.2',mytv:'C2.1.3',mesh:'C2.1.4.1',cam:'C2.1.4.2',myvnpt:'C1.4.3',rmf:'C3.12',rmt:'C3.13'};
-var TEN_THEM={fiber:'Fiber',mytv:'MyTV',mesh:'Mesh',cam:'Camera',myvnpt:'báo hỏng qua My VNPT',gh:'gia hạn tháng này',gh1:'gia hạn tháng sau',rmf:'Fiber rời mạng',rmt:'MyTV rời mạng'};
+var TEN_THEM={fiber:'Fiber',mytv:'MyTV',mesh:'Mesh',cam:'Camera',myvnpt:'báo hỏng qua My VNPT',gh:'gia hạn tập tháng này',gh1:'gia hạn tập tháng trước',rmf:'Fiber rời mạng',rmt:'MyTV rời mạng'};
 function quyDoi(ma,giao,th){
   if(ma==='C3.12'||ma==='C3.13')return th<=0?1.3:Math.min(1.3,giao/th);
   var tl=th/giao;if(ma.indexOf('C2.')===0)return tl<1?0.5+0.5*tl:Math.min(1.3,tl);return Math.min(1.3,tl);

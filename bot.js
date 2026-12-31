@@ -2,7 +2,7 @@
 var SO_CHU={mot:1,hai:2,ba:3,bon:4,tu:4,nam:5,sau:6,bay:7,tam:8,chin:9,muoi:10};
 function tachThem(q){
   var o={},re=/(\d+|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)\s*(?:cai|thue bao|tb|don|bo|thiet bi|luot|con)?\s*(wifi mesh|home mesh|mesh|home cam(?:era)?|camera|cam|mytv|my tv|tivi|fiber(?:vnn)?|internet|gia han|ghtt|bao hong|my ?vnpt|roi mang mytv|roi mang)/g,m,co=0;
-  while((m=re.exec(q))){var n=SO_CHU[m[1]]||+m[1],t=m[2],k=/mesh/.test(t)?'mesh':/cam/.test(t)?'cam':/roi mang mytv/.test(t)?'rmt':/roi mang/.test(t)?'rmf':/my ?vnpt|bao hong/.test(t)?'myvnpt':/tv|tivi/.test(t)?'mytv':/gia han|ghtt/.test(t)?(/thang sau|t\+1/.test(q)?'gh1':'gh'):'fiber';if(n>0&&n<=300){o[k]=(o[k]||0)+n;co=1}}
+  while((m=re.exec(q))){var n=SO_CHU[m[1]]||+m[1],t=m[2],k=/mesh/.test(t)?'mesh':/cam/.test(t)?'cam':/roi mang mytv/.test(t)?'rmt':/roi mang/.test(t)?'rmf':/my ?vnpt|bao hong/.test(t)?'myvnpt':/tv|tivi/.test(t)?'mytv':/gia han|ghtt/.test(t)?(/thang truoc|t\+1/.test(q)?'gh1':'gh'):'fiber';if(n>0&&n<=300){o[k]=(o[k]||0)+n;co=1}}
   return co?o:null;
 }
 function keThem(o){return Object.keys(o).map(function(k){return o[k]+' '+TEN_THEM[k]}).join(', ')}
@@ -14,7 +14,7 @@ function timNguoi(q,ds){ // chỉ tìm trong người được quyền xem
 function botTraLoi(cau,S){ // S: {u,G,L,viec()}
   var q=boDau(cau).replace(/\s+/g,' ').trim(),ds=S.G.data.snap.danh_sach_nv,u=S.u,ai=null;
   if(u.vai!=='nv'){ai=timNguoi(q,ds);if(ai&&ai.nhieu)return {t:'Có '+ai.nhieu.length+' người trùng tên: '+ai.nhieu.map(function(x){return x.ten}).join(', ')+'. Ghi đủ họ tên giúp em nhé.'}}
-  var ma=ai?ai.ma:u.ma,ten=ai?ai.ten:'mình',them=tachThem(q),hoiTien=/tien|luong|thu nhap|thu lao|khuyen khich|dong/.test(q)&&!/hop dong/.test(q),hoiDiem=/diem|bsc|chi tieu|%/.test(q);
+  var ma=ai?ai.ma:u.ma,ten=ai?ai.ten:'mình',them=tachThem(q),hoiTien=/\btien\b|\bluong\b|thu nhap|thu lao|khuyen khich|\bdong\b/.test(q.replace(/(tu|bien|hop|hoat|chu) dong|so luong|chat luong|luong viec/g,'')),hoiDiem=/diem|bsc|chi tieu|%/.test(q);
   if(/mat khau|dang nhap|tai khoan/.test(q))return {t:/quen/.test(q)?'Quên mật khẩu thì dùng đúng Zalo đã nhận tài khoản, nhắn riêng cho em: mật khẩu. Em gửi mật khẩu tạm dùng trong 24 giờ, đăng nhập xong phải đổi ngay.':'Đổi mật khẩu: bấm tên mình ở góc trên bên phải, chọn "Đổi mật khẩu". Mật khẩu cần từ 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',nut:[['Đổi mật khẩu','doimk']]};
   if(!them&&/khuyen mai|khuyen mi|chinh sach|nhan loc|qua tang|tang qua|tang tien|duoc tang|goi cuoc|goi moi|hat de|an tam|tron ven|eco|vip/.test(q)){var cc=csCon(),r1=/hat de/.test(q)?/hat de/:/vip/.test(q)?/vip max/:/eco|tron ven|an tam|canh tranh/.test(q)?/canh tranh/:null,l1=/khuyen m|nhan loc|qua|tang/.test(q)?'km':/goi/.test(q)?'goi':'',lc=cc.filter(function(x){return r1?r1.test(boDau(x.ten)):!l1||x.loai===l1});
     return {t:lc.length?lc.map(function(x){return '<b>'+esc(x.ten)+'</b> ('+hanCS(x)+')'+x.bang.map(function(y){return '<br>• '+esc(y[0])+': '+esc(y[1])}).join('')+(x.loai==='km'?'<br>'+esc(x.luu_y[0]):'')}).join('<br><br>'):'Hiện chưa có chương trình khuyến mại nào còn hạn.',nut:[['Xem đủ điều kiện','cs']]}}
@@ -34,19 +34,21 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
         else out.push('Khoản này không làm thay đổi tiền trong bảng tạm tính.')}}
     return {t:out.join('<br>'),nut:nut};
   }
-  if(/viec|hom nay|gap|qua han|sap het|ton/.test(q)&&!/ton kho|vat tu/.test(q)){var v=S.viec(ma,!!ai||u.vai==='nv'),qh=v.filter(function(x){return x.cap===3}).length;
-    if(!v.length)return {t:(ai?esc(ten):'Mình')+' không có việc nào trong danh sách cần xử lý. Sạch bong!'};
-    return {t:(ai?esc(ten)+' có ':'Có ')+'<b>'+v.length+' việc</b>, '+qh+' việc mức đỏ. Gấp nhất:'+v.slice(0,4).map(function(x){return '<br>• '+esc(x.ten)+' – '+esc(x.acc)+': '+esc(x.gio)}).join(''),nut:[['Xem tất cả','nay']]}}
-  if(/thieu|can them|muon dat|bao nhieu nua|nen lam gi|nang diem|tang diem/.test(q)||/mat diem/.test(q)){var c=S.G.data.snap.ca_nhan[ma];if(!c)return {t:'Chưa có bảng điểm cá nhân.'};
-    var g=c.dong.filter(function(d){return d.loai==='ct'&&typeof d.kq==='number'&&d.qd&&d.qd<1}).map(function(d){return {ten:d.ten.trim(),mat:d.kq/d.qd*(1-d.qd),d:d}}).sort(function(a,b){return b.mat-a.mat}).slice(0,4);
-    if(!g.length)return {t:'Mọi chỉ tiêu có điểm đều đạt từ 100% trở lên.'};
-    return {t:(ai?esc(ten)+' đang':'Đang')+' mất điểm nhiều nhất ở:'+g.map(function(x){var d=x.d,cl=/^C2\.|C1\.4/.test(d.ma)&&d.giao>d.th?', còn thiếu '+so1(d.giao-d.th):'';return '<br>• '+esc(x.ten)+': mất '+so1(x.mat*100,2)+' điểm %'+cl}).join(''),nut:[['Thử tính','thu']]}}
-  if(hoiTien){var n=S.L.nv[ma];if(!n)return {t:u.vai==='tt'&&ai?'Thù lao, khuyến khích của từng người chỉ người đó và Ban giám đốc xem được.':u.vai==='nv'?'Chưa có số liệu thù lao, khuyến khích của tài khoản này.':'Anh chị ghi rõ tên người cần xem giúp em.'};
-    return {t:(ai?esc(ten)+': t':'T')+'ạm tính '+(S.L.chot?'tháng '+S.L.thang.slice(5)+' (đã chốt)':'tháng '+(S.L.thang||'').slice(5)+' đến nay')+' <b>'+so0(n.tong)+'đ</b>, chưa gồm lương nền và phần theo điểm BSC.'+(tongSau(n)?' Khoản xét ở tháng sau: '+so0(tongSau(n))+'đ, chưa cộng.':'')+'<br>'+esc(n.de_xuat).replace(/\n/g,'<br>'),nut:[['Xem chi tiết','tien']]}}
-  if(hoiDiem||/hang|xep/.test(q)){var x=S.G.data.snap.ca_nhan[ma];if(x){var t=thuDiem(S.G,ma,{}),h=S.G.data.snap.xep_hang.dong.filter(function(y){return y.ma===ma})[0];return {t:(ai?esc(ten)+': đ':'Đ')+'iểm BSC <b>'+pt(t.cu)+'</b>'+(h?', hạng '+h.hang+'/23 toàn Trung tâm, hạng '+h.hang_to+' trong tổ':'')+'.',nut:[['Xem BSC','bsc']]}}
-    var b=S.G.data.snap.bsc_to.dong.filter(function(d){return d.loai==='tong'})[0];if(b){var tn=['Trung tâm','KTTN1','KTTN2'];return {t:b.kq.map(function(v,i){return v[2]!==''?tn[i]+': <b>'+pt(v[2])+'</b>':''}).filter(Boolean).join('<br>'),nut:[['Xem BSC','bsc']]}}return {t:'Tài khoản này chưa có điểm.'}}
+  var het=/liet ke|tat ca|danh sach|day du|xem het/.test(q),rieng=!!ai||u.vai==='nv',k=hoiTien?'tien':chuDe(q),N=BOT_NHO&&BOT_NHO.u===u.ma?BOT_NHO:null;
+  // mã thuê bao, serial, mã phiếu: tra thẳng
+  var mt=!hoiTien&&(String(cau).match(/[A-Za-z0-9][A-Za-z0-9\-\/_.]{5,}/g)||[]).filter(function(x){return /\d/.test(x)&&!/^(vnpt|ctv)0/i.test(x)&&!/^\d{1,2}\/\d/.test(x)})[0];
+  if(mt&&S.tim){var kq=S.tim(mt);return {t:kq.length?'<b>'+esc(mt)+'</b>: '+kq.length+' kết quả'+kq.slice(0,het?40:8).map(function(x){return '<br>• '+esc(x[0])+' – <b>'+esc(x[1])+'</b>: '+esc(x[2])}).join(''):'Em không thấy '+esc(mt)+' trong phần số liệu được xem.',nut:[['Mở Tìm','tim']]}}
+  if(!k&&/thieu|can them|muon dat|bao nhieu nua|nen lam gi|nang diem|tang diem|mat diem/.test(q))k='matdiem';
+  if(!k&&/viec|hom nay|\bgap\b|qua han|sap het|\bton\b/.test(q))k='viec';
+  if(k==='tongquan'&&hoiDiem||!k&&(hoiDiem||/\bhang\b|xep/.test(q)))k='bsc';
+  if(!k&&N&&(ai||het||/^(con|the|vay|chi tiet|them|noi ro)\b|thi sao/.test(q))){k=N.k;if(!ai){ma=N.ma;rieng=N.rieng}q=N.q}   // câu nối tiếp: giữ chủ đề, giữ người
+  if(!k&&(ai||/chi tiet|cua toi|cua minh/.test(q)))k='tongquan';
+  if(k==='tien'){
+    if(u.vai==='tt'&&ma!==u.ma||rieng&&!S.L.nv[ma])return {t:u.vai==='tt'?'Thù lao, khuyến khích của từng người chỉ người đó và Ban giám đốc xem được.':'Chưa có số liệu thù lao, khuyến khích của '+(ai?esc(ten):'tài khoản này')+'.'};
+    if(u.vai==='tt'&&!S.L.nv[ma])return {t:'Bảng tạm tính hiện có cho nhân viên kỹ thuật, chưa có công thức cho tổ trưởng.'}}
+  if(k)return traLoiCT(k,S,ma,rieng,q,het);
   if(/cai app|cai dat|man hinh chinh|mat mang/.test(q))return {t:'Bấm tên mình ở góc trên bên phải, chọn "Cài app lên điện thoại" rồi làm theo hướng dẫn.'};
-  if(/quet|serial|tim|tra cuu/.test(q))return {t:'Vào mục Tìm, gõ một phần serial, mã thuê bao hoặc mã phiếu là ra ngay. Quét bằng camera chạy khi app có link chính thức.',nut:[['Mở Tìm','tim']]};
-  if(/chao|hello|hi|alo/.test(q.split(' ')[0]))return {t:'Em đây. Muốn hỏi điểm, tiền hay việc hôm nay?',goi:1};
+  if(/quet|serial|\btim\b|tra cuu/.test(q))return {t:'Vào mục Tìm, gõ một phần serial, mã thuê bao hoặc mã phiếu là ra ngay. Quét bằng camera chạy khi app có link chính thức.',nut:[['Mở Tìm','tim']]};
+  if(/chao|hello|hi|alo/.test(q.split(' ')[0]))return {t:'Em đây. Hỏi em về điểm, tiền, việc, bán hàng, gia hạn, rời mạng, sửa chữa, thu hồi, suy hao, vật tư nhé.',goi:1};
   return {t:'Câu này em chưa trả lời được. Em đang rành mấy việc sau:',goi:1};
 }
