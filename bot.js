@@ -23,12 +23,12 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
       out.push('<b>'+esc(ai?ten:u.ten)+': thêm '+esc(keThem(them))+'</b><br>Điểm BSC '+pt(r.cu)+' → <b>'+pt(r.moi)+'</b> ('+(r.moi>=r.cu?'+':'')+so1((r.moi-r.cu)*100,2)+' điểm %).');
       r.ds.forEach(function(d){out.push(esc(d.ten)+': '+(d.ma==='C3.11'?pt(d.cu,1)+' → '+pt(d.moi,1):so1(d.cu)+' → '+so1(d.moi)+' / giao '+so1(d.giao))+(d.qdMoi>=1.3?', đã chạm trần 130%':'')+'.')});nut.push(['Chỉnh số trong Thử tính','thu'])}
     if(hoiTien||!hoiDiem){
-      if(!S.L.nv[ma])out.push(u.vai==='tt'&&ai?'Thu nhập của từng người chỉ người đó và Ban giám đốc xem được.':'Chưa có số liệu thu nhập của '+esc(ten)+'.');
+      if(!S.L.nv[ma])out.push(u.vai==='tt'&&ai?'Thù lao, khuyến khích của từng người chỉ người đó và Ban giám đốc xem được.':'Chưa có số liệu thù lao, khuyến khích của '+esc(ten)+'.');
       else{var k={ttn:/tra mot lan|ttn|tra thang/.test(q),lap:/tu lap|ca lap|kem lap/.test(q)},m=thuTien(S.L,ma,them,k);
-        if(m.ds.length){out.push((hoiDiem?'':'<b>'+esc(ai?ten:u.ten)+': thêm '+esc(keThem(them))+'</b><br>')+'Thu nhập tạm tính tăng <b>'+so0(m.them)+'đ</b>:'+m.ds.map(function(x){return '<br>• '+esc(x[0])+': '+so0(x[1])+'đ'}).join(''));
+        if(m.ds.length){out.push((hoiDiem?'':'<b>'+esc(ai?ten:u.ten)+': thêm '+esc(keThem(them))+'</b><br>')+'Thù lao, khuyến khích tạm tính tăng <b>'+so0(m.them)+'đ</b>:'+m.ds.map(function(x){return '<br>• '+esc(x[0])+': '+so0(x[1])+'đ'}).join(''));
           if(them.mesh||them.cam){var kh=thuTien(S.L,ma,them,{ttn:!k.ttn,lap:k.lap});out.push('Nếu khách '+(k.ttn?'lấy kèm gói':'trả một lần (TTN)')+' thì thêm '+so0(kh.them)+'đ.')}
           if(!k.lap)out.push('Chưa gồm tiền công lắp. Hỏi thêm "tự lắp" để em cộng vào.');
-          if(them.fiber)out.push('Lấy ví dụ gói '+esc(S.L.ts.pVD)+' '+so0(S.L.ts.pVDg)+'đ, trả trước 12 tháng.');nut.push(['Mở Thu nhập','tien'])}
+          if(them.fiber)out.push('Lấy ví dụ gói '+esc(S.L.ts.pVD)+' '+so0(S.L.ts.pVDg)+'đ, trả trước 12 tháng.');nut.push(['Mở Thù lao, khuyến khích','tien'])}
         else out.push('Khoản này không làm thay đổi tiền trong bảng tạm tính.')}}
     return {t:out.join('<br>'),nut:nut};
   }
@@ -39,7 +39,7 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
     var g=c.dong.filter(function(d){return d.loai==='ct'&&typeof d.kq==='number'&&d.qd&&d.qd<1}).map(function(d){return {ten:d.ten.trim(),mat:d.kq/d.qd*(1-d.qd),d:d}}).sort(function(a,b){return b.mat-a.mat}).slice(0,4);
     if(!g.length)return {t:'Mọi chỉ tiêu có điểm đều đạt từ 100% trở lên.'};
     return {t:(ai?esc(ten)+' đang':'Đang')+' mất điểm nhiều nhất ở:'+g.map(function(x){var d=x.d,cl=/^C2\.|C1\.4/.test(d.ma)&&d.giao>d.th?', còn thiếu '+so1(d.giao-d.th):'';return '<br>• '+esc(x.ten)+': mất '+so1(x.mat*100,2)+' điểm %'+cl}).join(''),nut:[['Thử tính','thu']]}}
-  if(hoiTien){var n=S.L.nv[ma];if(!n)return {t:u.vai==='tt'&&ai?'Thu nhập của từng người chỉ người đó và Ban giám đốc xem được.':u.vai==='nv'?'Chưa có số liệu thu nhập của tài khoản này.':'Anh chị ghi rõ tên người cần xem giúp em.'};
+  if(hoiTien){var n=S.L.nv[ma];if(!n)return {t:u.vai==='tt'&&ai?'Thù lao, khuyến khích của từng người chỉ người đó và Ban giám đốc xem được.':u.vai==='nv'?'Chưa có số liệu thù lao, khuyến khích của tài khoản này.':'Anh chị ghi rõ tên người cần xem giúp em.'};
     return {t:(ai?esc(ten)+': t':'T')+'ạm tính đến nay <b>'+so0(n.tong)+'đ</b>, chưa gồm lương nền và phần theo điểm BSC.<br>'+esc(n.de_xuat).replace(/\n/g,'<br>'),nut:[['Xem chi tiết','tien']]}}
   if(hoiDiem||/hang|xep/.test(q)){var x=S.G.data.snap.ca_nhan[ma];if(x){var t=thuDiem(S.G,ma,{}),h=S.G.data.snap.xep_hang.dong.filter(function(y){return y.ma===ma})[0];return {t:(ai?esc(ten)+': đ':'Đ')+'iểm BSC <b>'+pt(t.cu)+'</b>'+(h?', hạng '+h.hang+'/23 toàn Trung tâm, hạng '+h.hang_to+' trong tổ':'')+'.',nut:[['Xem BSC','bsc']]}}
     var b=S.G.data.snap.bsc_to.dong.filter(function(d){return d.loai==='tong'})[0];if(b){var tn=['Trung tâm','KTTN1','KTTN2'];return {t:b.kq.map(function(v,i){return v[2]!==''?tn[i]+': <b>'+pt(v[2])+'</b>':''}).filter(Boolean).join('<br>'),nut:[['Xem BSC','bsc']]}}return {t:'Tài khoản này chưa có điểm.'}}
