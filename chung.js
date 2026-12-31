@@ -9,3 +9,8 @@ var b=Array.from(new TextEncoder().encode(s)),l=b.length*8;b.push(128);while(b.l
 for(i=0;i<b.length;i+=64){var w=[],a=H.slice();for(j=0;j<64;j++){w[j]=j<16?(b[i+j*4]<<24|b[i+j*4+1]<<16|b[i+j*4+2]<<8|b[i+j*4+3]):(w[j-16]+(r(7,w[j-15])^r(18,w[j-15])^w[j-15]>>>3)+w[j-7]+(r(17,w[j-2])^r(19,w[j-2])^w[j-2]>>>10))|0;
 var t=(a[7]+(r(6,a[4])^r(11,a[4])^r(25,a[4]))+(a[4]&a[5]^~a[4]&a[6])+K[j]+w[j])|0,u=((r(2,a[0])^r(13,a[0])^r(22,a[0]))+(a[0]&a[1]^a[0]&a[2]^a[1]&a[2]))|0;a=[(t+u)|0,a[0],a[1],a[2],(a[3]+t)|0,a[4],a[5],a[6]]}
 for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}return H.map(function(x){return (x>>>0).toString(16).padStart(8,'0')}).join('')}
+function tongSau(n){return (n.sau||[]).reduce(function(a,x){return a+x[1]},0)}
+function homNay(){return new Date(Date.now()+7*36e5).toISOString().slice(0,10)}
+function csCon(){return MC.cs().muc.filter(function(x){return !x.den||x.den>=homNay()})}
+function ngayVN(d){return d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4)}
+function hanCS(x){return x.tu>homNay()?'Bắt đầu '+ngayVN(x.tu)+(x.den?', đến '+ngayVN(x.den):''):'Đang áp dụng'+(x.den?' đến '+ngayVN(x.den):' từ '+ngayVN(x.tu))}

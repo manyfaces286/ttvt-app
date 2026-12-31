@@ -38,7 +38,7 @@ var MC=(function(){
       var ma=B.u.ma,s=B.s,boc=B.boc;if(!s){var m=await goi('muoi',{ma:ma});s=await suy(cu,m.muoi);var r0;try{r0=await goi('dang-nhap',{ma:ma,a:s.a})}catch(e){throw e.ma===401?loi('Mật khẩu hiện tại không đúng.',400):e}boc=r0.boc;goi('thoat');B.t=r0.token}
       var o=new Uint8Array(await mo(s.k,boc,ma)),muoi=hex(crypto.getRandomValues(new Uint8Array(16))),n=await suy(moi,muoi),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await C.encrypt({name:'AES-GCM',iv:iv,additionalData:E.encode(ma)},n.k,o)),b=new Uint8Array(12+c.length);b.set(iv);b.set(c,12);
       var r=await goi('doi-mat-khau',{a:s.a,muoi:muoi,moi:n.a,boc:ra64(b)});B.t=r.token;var cl=await idb(NHO);if(B.nho||cl&&cl.ma===ma)await idb(NHO,{ma:ma,ten:B.u.ten,a:n.a,k:n.k});B.s=B.mk=B.boc=null;await luu();return {ok:1}},
-    goi:function(){return B.g.goi},link:function(){return B.g&&B.g.lk||{}},xuHuong:function(){return B.g.xh},luong:function(){return B.l||{nv:{},ts:{},goi:[]}},thongBao:function(){return B.tb||[]},taiKhoan:function(){return B.tk||[]},
+    goi:function(){return B.g.goi},cs:function(){return B.g&&B.g.cs||{muc:[]}},link:function(){return B.g&&B.g.lk||{}},xuHuong:function(){return B.g.xh},luong:function(){return B.l||{nv:{},ts:{},goi:[]}},thongBao:function(){return B.tb||[]},taiKhoan:function(){return B.tk||[]},
     datLai:async function(tk,ma){await goi('dat-lai',{ma:ma});try{B.tk=this.xepTk((await goi('tai-khoan')).ds)}catch(e){}},
     thoat:function(){goi('thoat').catch(function(){});B={};idb(LUU,null)}
   };

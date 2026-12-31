@@ -24,7 +24,7 @@ function hangGH(g,ts,t,t1){
   if(a>=ts.pX1&&b>=ts.pX2)return ['Xuất sắc',nho?ts.pTX1:ts.pTX2];if(a>=ts.pD1&&b>=ts.pD2)return ['Đạt',nho?ts.pTD1:ts.pTD2];return ['Chưa đạt',0];
 }
 function thuTien(L,ma,them,o){ // o: {gia, thang, ttn, lap}
-  var n=L.nv[ma];if(!n)return null;var t=L.ts,ds=[],E=+n.bac_tb||0;o=Object.assign({gia:t.pVDg,thang:12},o||{});
+  var n=L.nv[ma];if(!n)return null;var t=L.ts,ds=[],E=+n.bac_tb||0;o=Object.assign({},o);o.gia=o.gia||t.pVDg;o.thang=o.thang||12;   // chưa chọn gói thì lấy gói ví dụ
   var f=them.fiber||0;if(f){
     var M=o.gia/(1+t.pVAT),q=Math.min(M,t.pTran)*t.pTyLe,r=M*o.thang*(o.thang>=12?t.pTT12:o.thang>=3?t.pTT3:0),k=0,bac=0;
     for(var i=1;i<=f;i++){var p=E+i,hs=p>=t.pB3?t.pK3:p>=t.pB2?t.pK2:p>=t.pB1?t.pK1:0;bac=hs;k+=M<t.pTran?M*hs:(M-t.pTran)*t.pVuot}
