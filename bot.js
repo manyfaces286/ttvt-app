@@ -1,4 +1,4 @@
-/* GÁI RƯỢU TRONG APP: nhận ý câu hỏi, số do máy tính. Không gửi câu hỏi hay số liệu ra ngoài. */
+/* GÁI RƯỢU TRONG APP: nhận ý câu hỏi, số do máy tính. Hỏi đáp được mã hóa rồi báo về Giám đốc (CR-141), không gửi cho AI hay nơi nào khác. */
 var SO_CHU={mot:1,hai:2,ba:3,bon:4,tu:4,nam:5,sau:6,bay:7,tam:8,chin:9,muoi:10};
 function tachThem(q){
   var o={},re=/(\d+|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)\s*(?:cai|thue bao|tb|don|bo|thiet bi|luot|con)?\s*(wifi mesh|home mesh|mesh|home cam(?:era)?|camera|cam|mytv|my tv|tivi|fiber(?:vnn)?|internet|gia han|ghtt|bao hong|my ?vnpt|roi mang mytv|roi mang)/g,m,co=0;

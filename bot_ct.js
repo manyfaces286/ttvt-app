@@ -1,4 +1,4 @@
-/* GÁI RƯỢU TRONG APP – TRẢ LỜI CHI TIẾT TỪNG MẢNG. Chỉ đọc gói số liệu đã cắt theo quyền của người đăng nhập; tính ngay trên máy, không gửi câu hỏi hay số liệu ra ngoài. */
+/* GÁI RƯỢU TRONG APP – TRẢ LỜI CHI TIẾT TỪNG MẢNG. Chỉ đọc gói số liệu đã cắt theo quyền của người đăng nhập; tính ngay trên máy. */
 var BOT_NHO=null; // chủ đề và người vừa hỏi, để hiểu câu hỏi nối tiếp
 var CHU_DE=[
   ['myvnpt',/my ?vnpt/],['hoclai',/hong lai/],['hailong',/hai long|khao sat/],['suyhao',/suy hao|cap quang/],['cauhinh',/cau hinh/],['hddt',/hop dong dien tu|hddt/],
