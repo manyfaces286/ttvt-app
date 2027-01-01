@@ -29,7 +29,7 @@ function docThang(q,nay,cau){
   if(!hoi){if(ds.length>1)hoi='câu hỏi có nhiều tháng';else if(/\bquy (\d|mot|hai|ba|bon|nay|truoc|i|iv|iii|ii)\b/.test(q))hoi='em chưa có số gộp theo quý';else if(/\bnam (\d{4}|nay|ngoai|truoc)\b|ca nam/.test(q)&&!ds.length)hoi='em chưa có số gộp theo năm';else if(/\btuan (nay|truoc|qua|\d)/.test(q))hoi='em chưa có số gộp theo tuần';
     else if(/\b(ngay \d{1,2}|hom qua|hom kia)\b|(^| )\d{1,2}\/\d{1,2}( |$)/.test(q))hoi='em chưa tra được theo từng ngày'}
   return {q:q.replace(/ gh1/g,'').replace(/\s+/g,' ').trim(),ky:ds.length===1?ds[0]:'',ds:ds,hoi:hoi}}
-var TEN_CD={tien:'Thù lao',bsc:'Điểm BSC',matdiem:'Chỉ tiêu mất điểm',viec:'Việc cần làm',tongquan:'Tổng quan',ban:'Bán hàng',giahan:'Gia hạn',roimang:'Rời mạng',suachua:'Sửa chữa',lapdat:'Lắp đặt',hoclai:'Hỏng lại',hailong:'Độ hài lòng',suyhao:'Suy hao',thuhoi:'Thu hồi',cauhinh:'Cấu hình tự động',hddt:'Hợp đồng điện tử',kho:'Kho vật tư',myvnpt:'My VNPT',doanhthu:'Doanh thu',xuhuong:'Xu hướng'};
+var TEN_CD={tien:'Thù lao',bsc:'Điểm BSC',matdiem:'Chỉ tiêu mất điểm',viec:'Việc cần làm',tongquan:'Tổng quan',ban:'Bán hàng',giahan:'Gia hạn',roimang:'Rời mạng',suachua:'Sửa chữa',lapdat:'Lắp đặt',hoclai:'Hỏng lại',hailong:'Độ hài lòng',suyhao:'Suy hao',thuhoi:'Thu hồi',cauhinh:'Cấu hình tự động',hddt:'Hợp đồng điện tử',kho:'Kho vật tư',ccdc:'Tài sản, CCDC',myvnpt:'My VNPT',doanhthu:'Doanh thu',xuhuong:'Xu hướng'};
 /* Chữ em hiểu được khi hỏi số liệu. Còn chữ ngoài danh sách thì hỏi lại, không đoán. */
 var CHU_BIET={};'a ai anh ay ban bang bao bat bay ben bi bien biet bn bo bot bsc ca cac cam camera can cao cap cau chay check chi chia cho chot chua chung chuyen co con cong cu cua cung cuoc cuoi da dang danh dat dau day dc den di dia dich diem dien dinh do doanh doi don dong du dung duoc duoi em fiber fibervnn gan gap ghtt gi gia giai giam giao gio giua giup goi gom gui hai han hang hao hay hd hddt het hien hinh ho hoa hoac hoach hoan hoi hom hon hong hop huong insight internet it k ke kem ket kh khac khach khao khich kho khoan khoi khong khuyen kiem ko kpi ky la lai lam lao lap le len lich liet lieu loai loi lon long luc luon luong luot ly ma mang mat may mesh minh mo moi muc muon my mytv nang nao nay nen ngay nghiem nghiep nghin nguoi nha nhan nhap nhat nhau nhe nhiem nhieu nho nhu nhung noi ntn nua o ok ont phai phan phat phia phieu phuc ptm qua quan quang quy ra rang rieng ro roi sach sai sanh sao sap sat sau sla so su sua suy tai tam tang tap tat tb ten thai thang thanh thay the them theo thi thich thiet thieu thong thu thuat thuc thue thuong ti tien tiet tieu tin tinh tivi to toan toi ton tong tot tra tram trang tren trien trieu trong tru trung truoc truong tu tung tuyen tv ty va vang vat vay ve vi viec vien vnpt vnptt voi vu vua vuot wifi xau xem xep xgspon xin xong xu xuong xuyen'.split(' ').forEach(function(x){CHU_BIET[x]=1});
 function chuLa(q,ai){var s=' '+q.replace(/[^a-z0-9 ]/g,' ')+' ';if(ai){var h=boDau(ai.ten);s=s.split(h).join(' ');h.split(' ').forEach(function(x){s=s.split(' '+x+' ').join(' ')})}return s.split(/\s+/).filter(function(x){return x.length>1&&!/^\d+$/.test(x)&&!CHU_BIET[x]})}
@@ -58,6 +58,7 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
     return {t:out.join('<br>'),nut:nut};
   }
   var het=/liet ke|tat ca|danh sach|day du|xem het/.test(q),rieng=!!ai||u.vai==='nv',k=hoiTien?'tien':chuDe(q),N=BOT_NHO&&BOT_NHO.u===u.ma?BOT_NHO:null;
+  if(!hoiTien){var cc=botCCDC(cau,q0,S,ai,het,hoiDiem,N);if(cc)return cc}   // CR-143: tài sản, CCDC trong HPAS
   // mã thuê bao, serial, mã phiếu: tra thẳng
   var mt=!hoiTien&&(String(cau).match(/[A-Za-z0-9][A-Za-z0-9\-\/_.]{5,}/g)||[]).filter(function(x){return /\d/.test(x)&&!/^(vnpt|ctv)0/i.test(x)&&!/^\d{1,2}\/\d/.test(x)&&!/^th?g?\.?\d{1,2}[\/.\-]\d{2,4}\.?$/i.test(x)})[0];
   if(mt&&S.tim){var kq=S.tim(mt);return {t:kq.length?'<b>'+esc(mt)+'</b>: '+kq.length+' kết quả'+kq.slice(0,het?40:8).map(function(x){return '<br>• '+esc(x[0])+' – <b>'+esc(x[1])+'</b>: '+esc(x[2])}).join(''):'Em không thấy '+esc(mt)+' trong phần số liệu được xem.',nut:[['Mở Tìm','tim']]}}
@@ -88,6 +89,6 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
     return r}
   if(/cai app|cai dat|man hinh chinh|mat mang/.test(q))return {t:'Bấm tên mình ở góc trên bên phải, chọn "Cài app lên điện thoại" rồi làm theo hướng dẫn.'};
   if(/quet|serial|\btim\b|tra cuu/.test(q))return {t:'Vào mục Tìm, gõ một phần serial, mã thuê bao hoặc mã phiếu là ra ngay. Quét bằng camera chạy khi app có link chính thức.',nut:[['Mở Tìm','tim']]};
-  if(/chao|hello|hi|alo/.test(q.split(' ')[0]))return {t:'Em đây. Hỏi em về điểm, tiền, việc, bán hàng, gia hạn, rời mạng, sửa chữa, thu hồi, suy hao, vật tư nhé.',goi:1};
+  if(/chao|hello|hi|alo/.test(q.split(' ')[0]))return {t:'Em đây. Hỏi em về điểm, tiền, việc, bán hàng, gia hạn, rời mạng, sửa chữa, thu hồi, suy hao, vật tư, tài sản CCDC nhé.',goi:1};
   return {t:'Câu này em chưa trả lời được. Em đang rành mấy việc sau:',goi:1};
 }

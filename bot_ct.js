@@ -111,3 +111,62 @@ function traLoiCT(k,S,ma,rieng,q,het,ky){var s=S.G.data.snap,nay=String(s.meta.k
   else r=TL_CT[k](T,q,ky);
   var gan=Object.keys(T.cu).sort().pop();if(!cu&&gan&&['bsc','ban','tongquan','matdiem'].indexOf(k)>=0&&T.dong.filter(function(d){return d.loai==='ct'&&/^C[23]\./.test(d.ma)&&/TẠM/i.test(String(d.th))}).length>3)r.t+='<br>'+kyTen(T.ky).replace('t','T')+' mới bắt đầu, nhiều chỉ tiêu chưa có số. Nhắn thêm "tháng '+(+gan.slice(4))+'" để xem bản lưu '+kyTen(gan)+'.';BOT_NHO={u:S.u.ma,k:k,ma:ma,rieng:rieng,q:q,ky:ky};var x=MUC_INS[k],lk=S.lk||{},nv=rieng&&S.u.vai!=='nv'?ma:'',nut=(r.nut||[]).slice();
   if(x&&lk.dp)nut.unshift(['Insight dự phòng: '+x[0],'dp:'+k+':'+nv]);if(x&&lk.insight)nut.unshift(['Mở Insight: '+x[0],'ins:'+k+':'+nv]);return {t:'<b>'+esc(T.ten)+'</b>: '+r.t+(r.cuoi==null?T.cuoi:r.cuoi),nut:nut}}
+
+/* CR-143 (01/01/2027, anh Huy duyệt): tài sản, CCDC theo sổ HPAS. Dữ liệu đã cắt theo quyền: cá nhân chỉ thẻ mình giữ, tổ trưởng cả tổ, Ban giám đốc toàn bộ. */
+var CC_LOAI=[ // tên nhóm, mẫu trong câu hỏi, mẫu trong tên tài sản, tự nó đủ để hiểu là hỏi CCDC
+  ['Bàn, ghế, tủ, két',/\bban (?:lam viec|ghe|hop|may tinh|giam doc)\b|\bghe\b|\btu (?:ho so|tai lieu|ca nhan|dung)\b|\bket (?:sat|bac)\b|\bsopha\b/,/^(bo )?ban\b|^ghe|^tu |^ket |sopha/,0],
+  ['Máy đo OTDR',/(?:may )?(?:do )?(?:mini )?otdr\b|may do cap quang|\btot ?560\b/,/otdr|tot ?560/,1],
+  ['Máy đo công suất quang',/may (?:do )?cong suat(?: quang)?/,/cong suat/,1],
+  ['Máy hàn quang',/may han(?: cap)?(?: quang)?/,/may han/,1],
+  ['Dao cắt sợi quang',/\bdao(?: cat)?(?: chinh xac)?(?: soi)?(?: quang)?\b/,/^dao/,1],
+  ['Thang',/\bcaithang(?: nhom)?(?: rut)?(?: don)?\b/,/^thang/,1],
+  ['Bút thử điện',/but thu(?: dien)?/,/but thu/,1],
+  ['Bút soi quang',/but (?:soi|phong)(?: quang)?/,/but (soi|phong)/,1],
+  ['Kìm',/\bkim(?= (?:cat|dien|tuot|bam|bosi|licota|talon))/,/^kim/,1],['Kìm',/\bkim\b/,/^kim/,0],
+  ['Máy khoan',/may khoan/,/may khoan/,1],
+  ['Máy in',/\bmay in\b/,/may in\b/,1],
+  ['Máy tính, màn hình',/may (?:vi )?tinh(?: de ban| xach tay| bo)?|\blaptop\b|man hinh may tinh/,/may (vi )?tinh|vi tinh|laptop|^cpu|^case|^man hinh|o cung/,1],
+  ['Thiết bị mạng',/\brouter\b|\bswitch\b|bo dinh tuyen/,/router|switch|modem|dinh tuyen|chuyen mach/,0]];
+var CC_BO={};'ai anh ay ban bao bi binh bo cac cai can cap chi chiec cho chua co con cong cu cua cung dang danh dat day de dem den di diem dinh do don du dung duoc em gi giao giu giup gom ha hay het hien hoi hong hu huy ke kho khong kiem la lai lam liet loai luong ly may mau minh mot moi muon nam nao nay nguoi nhan nhe nhieu nhu nhung noi o phai phan quan ra rang ro sach sao san so su sua ta tai tat tay the theo thi thiet thong thu thuong thanh tim tin tinh to toan toi tong tot tra tram trang trong trung tam tn tt ttvt kttn tu tung tuoi va van ve vi vien viec voi xem xin y hapas hpas ccdc tscd nhat cau toan bo nua phong roi thay thuy nguyen bay gio hom ngay thang'.split(' ').forEach(function(x){CC_BO[x]=1});
+function ccNhom(ten){var t=boDau(ten);for(var i=0;i<CC_LOAI.length;i++)if(CC_LOAI[i][2].test(t))return CC_LOAI[i][0];return ten}
+function ccThang(cau,q){ // "thang" (cái thang) khác "tháng": nhận khi câu gõ có dấu mà chữ này không dấu, hoặc đi kèm nhôm, rút
+  var g=String(cau).normalize('NFC').toLowerCase(),co=boDau(g)!==g&&/(^|[\s,])thang(?=[\s,.?!]|$)/.test(g);
+  return q.replace(/\bthang\b(?! ?\d)(?! (?:nay|truoc|sau|roi|qua|toi|gieng|chap)\b)/g,function(x,i){return co||/^thang (nhom|rut|nikawa)/.test(q.slice(i))||/\bcai $/.test(q.slice(0,i))?'caithang':x})}
+function botCCDC(cau,q0,S,ai,het,hoiDiem,N){
+  var u=S.u,g=String(cau).normalize('NFC').toLowerCase(),q=ccThang(cau,q0),the=(q.match(/\bkh\.?cc\d+\b/)||[])[0]||'',soThe=/(số )?thẻ/.test(g)||boDau(g)===g&&/\bso the\b(?! nao)/.test(q),khoa=/\btai san\b|\bcong cu\b|\bdung cu\b|\bccdc\b|\btscd\b|\bha?pas\b/.test(q)||soThe||!!the,
+    L=CC_LOAI.filter(function(x){return x[1].test(q)}),manh=L.some(function(x){return x[3]})||/\bmay do\b/.test(q),khac=chuDe(q0.replace(/\bcap quang\b|\bkho\b|\bbao hong\b|\bsua chua\b|\bcamera\b|\binternet\b/g,' ')),noi=!khoa&&!manh&&N&&N.k==='ccdc'&&!khac&&!hoiDiem;
+  if(!khoa&&!manh&&!noi||!khoa&&khac&&khac!=='tongquan')return null;
+  var C=S.G.ccdc,nut=[['Mở HPAS','lkHpas']];if(!C)return noi?null:{t:'Em chưa lấy được sổ tài sản, CCDC từ HPAS. Anh chị mở HPAS để tra giúp em.',nut:nut};
+  if(khoa&&khac&&/ va |,|\/| cung /.test(q)&&['roimang','giahan','ban','suyhao','lapdat','thuhoi','cauhinh','hoclai'].indexOf(khac)>=0)return {t:'Câu này có 2 phần. Anh chị muốn xem phần nào trước?',hoi:['Tài sản, CCDC',TEN_CD[khac]]};
+  var D=C.dong.map(function(r){var o={};C.cot.forEach(function(x,i){o[x]=r[i]});o.n=ccNhom(o.ten);o.hong=/^hu/.test(boDau(o.tt));return o}),cuoi='<div class="mo nho" style="margin-top:8px">Sổ HPAS lấy lúc '+esc(C.luc)+'</div>',ten1=function(o){return esc(o.ten==='h'?'(HPAS ghi tên là "h")':o.ten)};
+  var st=the?the.replace(/\D/g,''):soThe?(q.match(/\b\d{4,}\b/)||[])[0]:'';
+  if(st){var x=D.filter(function(o){return o.the.replace(/\D/g,'').replace(/^0+/,'')===st.replace(/^0+/,'')});
+    return {t:x.length?x.map(function(o){return '<b>'+esc(o.the)+'</b>: '+ten1(o)+bG('Người giữ: <b>'+esc(o.giu||'chưa ghi')+'</b>')+bG('Điểm đặt: '+esc(o.diem||'chưa ghi'))+bG('Tình trạng: '+esc(o.tt||'chưa ghi'))+bG('Số lượng: '+so1(o.sl)+' '+esc(o.dvt))}).join('<br>')+cuoi:'Em không thấy số thẻ '+esc(the.toUpperCase()||st)+' trong phần '+(u.vai==='nv'?'anh chị đang giữ':u.vai==='tt'?'của tổ':'của Trung tâm')+'.',nut:nut}}
+  // người giữ: nhân viên luôn là mình; tổ trưởng, Ban giám đốc hỏi được tên người trong phạm vi
+  var toi=u.vai==='nv'||/\bcua (toi|minh|em)\b|\b(toi|minh) (dang |co |dung |duoc )?(giu|quan ly|dung ten|giao|co|dung)\b/.test(q),ng=toi?{ma:u.ma,ten:u.ten}:ai;
+  if(!ng&&u.vai!=='nv'){var ds=[];D.forEach(function(o){if(o.ma&&!ds.some(function(y){return y.ma===o.ma}))ds.push({ma:o.ma,ten:o.giu})});ng=timNguoi(q,ds);if(ng&&ng.nhieu)return {t:'Có '+ng.nhieu.length+' người trùng tên. Anh chị chọn giúp em:',hoi:ng.nhieu.map(function(y){return 'Tài sản, CCDC của '+y.ten})}}
+  if(!khoa&&!L.length&&/\bmay do\b/.test(q)&&!/khoang cach/.test(q)||/\bmay do\b/.test(q)&&!L.length&&!/khoang cach|chieu dai/.test(q))return {t:'Anh chị hỏi loại máy đo nào?',hoi:['Máy đo OTDR','Máy đo công suất quang','Máy đo khoảng cách'].map(function(y){return y+(toi?'':ng?' của '+ng.ten:' ai đang giữ')})};
+  var kho=/\bkho\b/.test(q),hong=/\bhong\b|\bhu\b|thanh ly|cho sua|can sua/.test(q)&&!/(khong|chua) (bi )?h(ong|u)\b/.test(q),tot=!hong&&/binh thuong|\btot\b|dung duoc|(khong|chua) (bi )?h(ong|u)\b/.test(q),to=u.vai==='ld'&&/\b(?:to|tn|kttn|thuy nguyen) ?([12])\b/.exec(q);to=to?'KTTN'+to[1]:'';
+  var thg=/\b(?:thang|thg|th|t)[ .]{0,2}\d{1,2}(?:[\/.\-]\d{2,4})?(?!\d)|\bthang (?:truoc|sau|nay)\b/g,cuThang=(q.match(thg)||[]).some(function(x){return x!=='thang nay'}),r=q.replace(/\b(?:to|tn|kttn|thuy nguyen) ?[12]\b/g,' ').replace(thg,' ');L.forEach(function(x){r=r.replace(new RegExp(x[1].source,'g'),' ')});r=r.replace(/[^a-z0-9 ]/g,' ').split(/\s+/);var tn=ng?boDau(ng.ten).split(' '):[];
+  var la=r.filter(function(x,i){return x.length>1&&!CC_BO[x]&&tn.indexOf(x)<0&&r.indexOf(x)===i&&!/^\d$/.test(x)});
+  var P={nhom:L.map(function(x){return x[0]}),la:la,hong:hong,tot:tot,kho:kho,to:to,ng:ng};
+  var goc={};g.split(/[^\p{L}\p{N}]+/u).forEach(function(x){goc[boDau(x)]=x});var chu=function(a){return a.map(function(x){return goc[x]||(N&&N.P&&N.P.chu||{})[x]||x}).join(' ')};P.chu=goc;
+  if(noi){ // câu nối tiếp: chỉ nhận khi mọi chữ đều hiểu được, phần không nhắc lại thì giữ như câu trước
+    if(la.length&&!D.some(function(o){return la.every(function(y){return boDau(o.ten).indexOf(y)>=0})})||!(la.length||L.length||hong||tot||kho||to||ng&&!(u.vai==='nv')||het))return null;
+    var M=N.P||{};if(!L.length&&!la.length){P.nhom=M.nhom||[];P.la=M.la||[];P.chu=M.chu||goc}if(!hong&&!tot){P.hong=M.hong;P.tot=M.tot}if(!kho)P.kho=ng||to?false:M.kho;if(!ng&&!to){P.ng=M.ng;P.to=M.to}}
+  var tu=function(o){return P.la.every(function(y){return (' '+boDau(o.ten).replace(/[^a-z0-9]/g,' ')+' ').indexOf(P.nhom.length||y.length>3?y:' '+y+' ')>=0})};
+  var pv=D.filter(function(o){return (!P.ng||o.ma===P.ng.ma)&&(!P.to||o.to===P.to)}),A=pv.filter(function(o){return (!P.nhom.length||P.nhom.indexOf(o.n)>=0)&&tu(o)});
+  var ai0=P.ng?esc(P.ng.ten):P.to?'Tổ '+P.to:u.vai==='tt'?'Tổ '+esc(u.to):'Toàn Trung tâm',cuaHoi=P.ng?(P.ng.ma===u.ma?' của tôi':' của '+P.ng.ten):'';
+  if(P.la.length&&!D.some(tu))return {t:u.vai==='tt'?'Em chỉ xem được tài sản, CCDC trong tổ và không thấy <b>'+esc(chu(P.la.slice(0,4)))+'</b> trong đó. Anh chị muốn xem mục nào?':u.vai==='nv'?'Em chỉ xem được tài sản, CCDC anh chị đang giữ và không thấy <b>'+esc(chu(P.la.slice(0,4)))+'</b> trong đó. Anh chị muốn xem phần của mình không?':'Em không thấy <b>'+esc(chu(P.la.slice(0,4)))+'</b> trong sổ CCDC. Anh chị muốn xem mục nào?',hoi:['Tài sản, CCDC'+(u.vai==='nv'?' của tôi':cuaHoi)].concat(demTheo(D,'n').slice(0,4).map(function(y){return y[0]+(u.vai==='nv'?' của tôi':cuaHoi||' ai đang giữ')}))};
+  if(P.kho)A=A.filter(function(o){return /kho/.test(boDau(o.diem))});
+  BOT_NHO={u:u.ma,k:'ccdc',ma:P.ng?P.ng.ma:u.ma,rieng:!!P.ng,q:'',ky:'',P:P};
+  var hg=A.filter(function(o){return o.hong}).length,B=P.hong?A.filter(function(o){return o.hong}):P.tot?A.filter(function(o){return !o.hong}):A,sl=B.reduce(function(a,o){return a+(+o.sl||0)},0);
+  var muc=(P.nhom.length?P.nhom.filter(function(x,i){return P.nhom.indexOf(x)===i}).join(', '):'tài sản, CCDC')+(P.la.length?' '+chu(P.la):'')+(P.kho?' trong kho':'')+(P.hong?' hỏng, chờ sửa hoặc thanh lý':P.tot?' dùng bình thường':'');muc=muc.charAt(0).toLowerCase()+muc.slice(1);
+  var dau='<b>'+ai0+'</b>: '+esc(muc);var ghi=(cuThang?'<br>Sổ HPAS chỉ có số hiện tại, không tách theo tháng.':'')+(u.vai==='nv'&&/^ai\b|\bai (dang |con )?(giu|co|dung|quan ly)\b/.test(q)?'<br>Em chỉ trả lời được phần anh chị đang giữ.':'');
+  if(!B.length)return {t:dau+(A.length?'<br>Không có thẻ nào. '+(P.hong?'Cả '+so0(A.length)+' thẻ đều ghi dùng bình thường.':'Cả '+so0(A.length)+' thẻ đều ghi hỏng, chờ sửa hoặc thanh lý.'):'<br>Không có thẻ nào trong sổ.')+ghi+cuoi,nut:nut};
+  var t=dau+'<br><b>'+so0(B.length)+' thẻ</b>'+(sl!==B.length?', số lượng '+so1(sl):'')+(P.hong||P.tot?'':': '+so0(A.length-hg)+' dùng bình thường, '+so0(hg)+' hỏng chờ sửa hoặc thanh lý')+'.',mot=P.ng&&!het&&B.length>25,max=het?400:25;
+  var ke=function(a){return a.slice(0,max).map(function(o){return bG(ten1(o)+(+o.sl!==1?' (số lượng '+so1(o.sl)+')':'')+', thẻ '+esc(o.the)+(P.ng?'':' – '+esc(o.giu))+(o.hong&&!P.hong?' – <b>hỏng</b>':''))}).join('')+(a.length>max?'<br>Nhắn "liệt kê hết" để xem đủ '+a.length+' thẻ.':'')};
+  var theo=function(k,l,n){var d=demTheo(B,k);return '<br><b>'+l+':</b>'+d.slice(0,n).map(function(y){var h=B.filter(function(o){return (typeof k==='function'?k(o):o[k])==y[0]&&o.hong}).length;return bG(esc(y[0]||'chưa ghi')+': '+y[1]+(h&&!P.hong?' ('+(h===y[1]?'đều hỏng':h+' hỏng')+')':''))}).join('')+(d.length>n?'<br>và '+(d.length-n)+' '+(k==='n'?'loại':'người')+' khác.':'')};
+  if(P.ng||het)t+=mot?theo('n','Theo loại',12)+'<br>Nhắn "liệt kê hết" để xem từng thẻ.':ke(B);
+  else t+=(P.nhom.length===1||P.la.length?'':theo('n','Theo loại',12))+theo('giu','Người giữ',P.nhom.length||P.la.length?30:8)+(B.length<=5?ke(B):'<br>Nhắn "liệt kê hết" để xem từng thẻ.');
+  return {t:t+ghi+cuoi,nut:nut}}
