@@ -38,7 +38,7 @@ var TL_CT={
     (c.length?c:L).forEach(function(x){var d=T.ct(x[1]);if(!d)return;var th=typeof d.giao==='number'?d.giao-(+d.th||0):0;o.push(bG('<b>'+x[2]+'</b>: '+dongCT(d)+(laTamCT(d)||typeof d.giao!=='number'?'':th>0?'. Còn thiếu '+so1(Math.ceil(th))+' là đủ giao':d.qd>=1.3?'. Đã chạm trần 130%':'. Đã đủ giao')))});
     var a=all.filter(function(x){return !c.length||c.some(function(y){return y[3].test(x.loai_hinh)})}).sort(giamNgay('ngay_ht')),db=c.length===1?T.cs(c[0][4]):null;
     return {t:'phát triển mới'+o.join('')+(db!=null?'<br>Trên địa bàn quản lý, mọi kênh bán: '+so0(db)+'.':'')+theoNguoi(T,a)+lietKe(T,a,function(x){return esc(x.acc)+' ('+esc(x.loai_hinh)+'), xong '+ng(x.ngay_ht)},'Mới nhất'),nut:[['Thử tính bán thêm','thu']]}},
-  roimang:function(T,q,ky){var s=T.S.G.data.snap,nay=T.S.G.data.dh.rm,kd=kyDS(nay)||T.ky,K=ky||kd,x=T.cu[K]||{},rm=K===kd?nay:x.rm;
+  roimang:function(T,q,ky){var s=T.S.G.data.snap,nay=T.S.G.data.dh.rm,kd=kyDS(nay)||T.ky,K=ky||kd,x=T.cu[K]||{},moi=function(b){return denDS(b).split('/').reverse().join('')},rm=K===kd&&!(x.rm&&moi(x.rm)>moi(nay))?nay:x.rm;
     if(!rm)return {t:'rời mạng '+kyTen(K)+': em chưa có danh sách. Hiện có: '+[kd].concat(Object.keys(T.cu).filter(function(y){return y!==kd&&T.cu[y].rm})).map(kyTen).join(', ')+'.'};
     var all=T.ds(rm),B=K===T.ky?T.bang(s):x.ca_nhan?T.bang(x):[],den=denDS(rm),
       dem=function(n,roi){return all.filter(function(y){return y.nhom_dv===n&&!y.loai_tru&&(y.bien_dong==='Rời mạng')===roi}).length},
