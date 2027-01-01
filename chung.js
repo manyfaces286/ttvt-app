@@ -1,5 +1,5 @@
 /* CR-144: mỗi lần nâng cấp tăng số ở đây và số K trong sw.js (1.21 đi với ttvt-21), ghi lại ngày. */
-var PB={so:'1.23',ngay:'01/01/2027'};function dongPB(){return '<p class="mo nho pb" style="text-align:center;margin:14px 0 0">Phiên bản '+PB.so+' · '+PB.ngay+'</p>'}
+var PB={so:'1.24',ngay:'01/01/2027'};function dongPB(){return '<p class="mo nho pb" style="text-align:center;margin:14px 0 0">Phiên bản '+PB.so+' · '+PB.ngay+'</p>'}
 function boDau(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function so0(x){return Math.round(+x||0).toLocaleString('vi-VN')}
