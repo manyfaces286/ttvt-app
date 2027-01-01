@@ -43,9 +43,9 @@ var MC=(function(){
       var r=await goi('doi-mat-khau',Object.assign({a:s.a},g.gui));B.t=r.token;var cl=await idb(NHO);if(B.nho||cl&&cl.ma===ma)await idb(NHO,{ma:ma,ten:B.u.ten,a:n.a,k:n.k});B.s=B.mk=B.boc=null;await luu();return {ok:1}},
     goi:function(){return B.g.goi},cs:function(){return B.g&&B.g.cs||{muc:[]}},link:function(){return B.g&&B.g.lk||{}},xuHuong:function(){return B.g.xh},luong:function(){return B.l||{nv:{},ts:{},goi:[]}},thongBao:function(){return B.tb||[]},taiKhoan:function(){return B.tk||[]},
     datLai:async function(tk,ma){await goi('dat-lai',{ma:ma});try{B.tk=this.xepTk((await goi('tai-khoan')).ds)}catch(e){}},
-    bao:async function(h,t){ // CR-141: báo hỏi đáp về Giám đốc, mã hóa ngay trên máy này; lỗi thì bỏ qua, không làm phiền người dùng
-      var k=B.g&&B.g.lk&&B.g.lk.kb;if(!k||this.matMang)return;B.ch=(B.ch||[]).concat([{h:h.slice(0,500),t:t.slice(0,7000)}]).slice(-10);if(B.cb)return;B.cb=1;
-      try{var key=await C.importKey('raw',tu64(k),'AES-GCM',false,['encrypt']);while(B.ch.length){var iv=crypto.getRandomValues(new Uint8Array(12)),o=B.ch[0],s=function(n){return E.encode(JSON.stringify({h:o.h,t:o.t.slice(0,n)}))},b=s(3000),n=3000;while(b.length>4700){n-=300;b=s(n)}
+    bao:async function(h,t,k2){ // CR-141: báo hỏi đáp về Giám đốc, mã hóa ngay trên máy này; lỗi thì bỏ qua, không làm phiền người dùng
+      var k=B.g&&B.g.lk&&B.g.lk.kb;if(!k||this.matMang)return;B.ch=(B.ch||[]).concat([{h:h.slice(0,500),t:t.slice(0,7000),k:k2?1:0}]).slice(-10);if(B.cb)return;B.cb=1;
+      try{var key=await C.importKey('raw',tu64(k),'AES-GCM',false,['encrypt']);while(B.ch.length){var iv=crypto.getRandomValues(new Uint8Array(12)),o=B.ch[0],s=function(n){return E.encode(JSON.stringify({h:o.h,t:o.t.slice(0,n),k:o.k}))},b=s(3000),n=3000;while(b.length>4700){n-=300;b=s(n)}
         var c=new Uint8Array(await C.encrypt({name:'AES-GCM',iv:iv,additionalData:E.encode(B.u.ma+'|bao')},key,b)),x=new Uint8Array(12+c.length);x.set(iv);x.set(c,12);await goi('bao',{d:ra64(x)});B.ch.shift()}}catch(e){}B.cb=0},
     thoat:function(){goi('thoat').catch(function(){});B={};idb(LUU,null)}
   };

@@ -39,6 +39,7 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
   var nay=String(S.G.data.snap.meta.ky),th=docThang(q,nay,cau),q0=q;q=th.q;
   var ma=ai?ai.ma:u.ma,ten=ai?ai.ten:'mình',them=tachThem(q,q0),hoiTien=/\btien\b|\bluong\b|thu nhap|thu lao|khuyen khich|\bdong\b/.test(q.replace(/(tu|bien|hop|hoat|chu) dong|so luong|chat luong|luong viec/g,''))||/th[ưƯ]ởng|hoa hồng|đơn giá|tạm tính/i.test(String(cau).normalize('NFC'))||/\b(tien|duoc|khen|muc|tong|xem) thuong\b|\bthuong (tam tinh|thang|cua|bao nhieu)|tam tinh|hoa hong/.test(q)||boDau(cau)===String(cau).normalize('NFC').toLowerCase()&&/\bthuong\b(?! xuyen)/.test(q.replace(/binh thuong/g,'')),hoiDiem=/diem|bsc|chi tieu|%/.test(q);
   if(/mat khau|dang nhap|tai khoan/.test(q))return {t:/quen/.test(q)?'Quên mật khẩu thì dùng đúng Zalo đã nhận tài khoản, nhắn riêng cho em: mật khẩu. Em gửi mật khẩu tạm dùng trong 24 giờ, đăng nhập xong phải đổi ngay.':'Đổi mật khẩu: bấm tên mình ở góc trên bên phải, chọn "Đổi mật khẩu". Mật khẩu cần từ 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',nut:[['Đổi mật khẩu','doimk']]};
+  var tc=botTraCuu(cau,q0,S,them,ai);if(tc)return tc;   // CR-145: giá gói cước, chính sách thù lao
   if(!them&&/khuyen mai|khuyen mi|chinh sach|nhan loc|qua tang|tang qua|tang tien|duoc tang|goi cuoc|goi moi|hat de|an tam|tron ven|eco|vip/.test(q)){var cc=csCon(),r1=/hat de/.test(q)?/hat de/:/vip/.test(q)?/vip max/:/eco|tron ven|an tam|canh tranh/.test(q)?/canh tranh/:null,l1=/khuyen m|nhan loc|qua|tang/.test(q)?'km':/goi/.test(q)?'goi':'',lc=cc.filter(function(x){return r1?r1.test(boDau(x.ten)):!l1||x.loai===l1});
     return {t:lc.length?lc.map(function(x){return '<b>'+esc(x.ten)+'</b> ('+hanCS(x)+')'+x.bang.map(function(y){return '<br>• '+esc(y[0])+': '+esc(y[1])}).join('')+(x.loai==='km'?'<br>'+esc(x.luu_y[0]):'')}).join('<br><br>'):'Hiện chưa có chương trình khuyến mại nào còn hạn.',nut:[['Xem đủ điều kiện','cs']]}}
   if(them){
@@ -89,6 +90,6 @@ function botTraLoi(cau,S){ // S: {u,G,L,viec()}
     return r}
   if(/cai app|cai dat|man hinh chinh|mat mang/.test(q))return {t:'Bấm tên mình ở góc trên bên phải, chọn "Cài app lên điện thoại" rồi làm theo hướng dẫn.'};
   if(/quet|serial|\btim\b|tra cuu/.test(q))return {t:'Vào mục Tìm, gõ một phần serial, mã thuê bao hoặc mã phiếu là ra ngay. Quét bằng camera chạy khi app có link chính thức.',nut:[['Mở Tìm','tim']]};
-  if(/chao|hello|hi|alo/.test(q.split(' ')[0]))return {t:'Em đây. Hỏi em về điểm, tiền, việc, bán hàng, gia hạn, rời mạng, sửa chữa, thu hồi, suy hao, vật tư, tài sản CCDC nhé.',goi:1};
+  if(/chao|hello|hi|alo/.test(q.split(' ')[0]))return {t:'Em đây. Hỏi em về điểm, tiền, việc, bán hàng, gia hạn, rời mạng, sửa chữa, thu hồi, suy hao, vật tư, tài sản CCDC, gói cước, chính sách thù lao nhé.',goi:1};
   return {t:'Câu này em chưa trả lời được. Em đang rành mấy việc sau:',goi:1};
 }

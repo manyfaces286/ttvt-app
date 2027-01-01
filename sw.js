@@ -1,5 +1,5 @@
 // Giữ khung app để mở được khi mất mạng. Số liệu nằm ở máy chủ khác nên không qua đây.
-var K='ttvt-21',F=['./','index.html','cau_hinh.js','app.css','chung.js','tinh.js','mc.js','bot_ct.js','bot.js','app.js','insight.html','app.webmanifest','icon-192.png','icon-180.png','khoi-dong.jpg','dau-dang-nhap.jpg','dau-trang-chu.jpg','bieu.svg'];
+var K='ttvt-22',F=['./','index.html','cau_hinh.js','app.css','chung.js','tinh.js','mc.js','bot_ct.js','bot.js','app.js','insight.html','app.webmanifest','icon-192.png','icon-180.png','khoi-dong.jpg','dau-dang-nhap.jpg','dau-trang-chu.jpg','bieu.svg'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(K).then(function(c){return c.addAll(F.map(function(x){return new Request(x,{cache:'reload'})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==K}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
